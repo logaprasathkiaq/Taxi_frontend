@@ -47,10 +47,10 @@ resource "aws_s3_bucket_policy" "website" {
         aws_s3_bucket_public_access_block.website
      ]
 
-     policy = jsondecode({
-        version = "2012-10-17"
+     policy = jsonencode({
+        Version = "2012-10-17"
 
-        statement = [{
+        Statement = [{
             Sid = "PublicReadGetObject"
             Effect = "Allow"
             Principal = "*"
