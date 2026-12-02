@@ -11,7 +11,7 @@ provider "aws" {
   region = "ap-south-1"
 }
 
-resource "awss3bucket" "website" {
+resource "aws_s3_bucket" "website" {
   bucket = var.bucket_name
 
   tags = {
@@ -20,17 +20,17 @@ resource "awss3bucket" "website" {
   }
 }
 
-resource "awss3bucketpublicaccess_block" "website" {
-  bucket = awss3bucket.website.id
+resource "aws_s3_bucket_public_access_block" "website" {
+  bucket = aws_s3_bucket.website.id
 
-  blockpublicacls       = false
-  blockpublicpolicy     = false
-  ignorepublicacls      = false
-  restrictpublicbuckets = false
+  block_public_acls       = false
+  block_public_policy     = false
+  ignore_public_acls      = false
+  restrict_public_buckets = false
 }
 
-resource "awss3bucketwebsiteconfiguration" "website" {
-  bucket = awss3bucket.website.id
+resource "aws_s3_bucket_website_configuration" "website" {
+  bucket = aws_s3_bucket.website.id
 
   index_document {
     suffix = "index.html"
@@ -41,10 +41,10 @@ resource "awss3bucketwebsiteconfiguration" "website" {
   }
 }
 
-resource "awss3bucket_policy" "website" {
-  bucket = awss3bucket.website.id
+resource "aws_s3_bucket_policy" "website" {
+  bucket = aws_s3_bucket.website.id
   depends_on = [
-    awss3bucketpublicaccess_block.website
+    aws_s3_bucket_public_access_block.website
   ]
 
   policy = jsonencode({
@@ -54,7 +54,7 @@ resource "awss3bucket_policy" "website" {
       Effect    = "Allow"
       Principal = "*"
       Action    = "s3:GetObject"
-      Resource  = "${awss3bucket.website.arn}/*"
+      Resource  = "${aws_s3_bucket.website.arn}/*"
     }]
   })
 }
