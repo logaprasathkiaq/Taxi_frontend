@@ -1,64 +1,60 @@
-terraform{
-    required_providers {
-        aws = {
-            source = "hashicorp/aws"
-            version = "~> 6.0"
-        }
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
     }
+  }
 }
 
 provider "aws" {
-    region = "ap-south-1"
+  region = "ap-south-1"
 }
 
-resource "aws_s3_bucket" "website" {
-    bucket = var.bucket_name
+resource "awss3bucket" "website" {
+  bucket = var.bucket_name
 
-    tags = {
-        Name = "React-Website"
-        Environment = "Dev"
-    }
+  tags = {
+    Name        = "React-Website"
+    Environment = "Dev"
+  }
 }
 
-resource "aws_s3_bucket_public_access_block" "website" {
-    bucket = aws_s3_bucket.website.id
+resource "awss3bucketpublicaccess_block" "website" {
+  bucket = awss3bucket.website.id
 
-    block_public_acls = false
-    block_public_policy = false
-    ignore_public_acls = false
-    restrict_public_buckets = false 
+  blockpublicacls       = false
+  blockpublicpolicy     = false
+  ignorepublicacls      = false
+  restrictpublicbuckets = false
 }
 
-resource "aws_s3_bucket_website_configuration" "website" {
-    bucket = aws_s3_bucket.website.id
+resource "awss3bucketwebsiteconfiguration" "website" {
+  bucket = awss3bucket.website.id
 
-    index_document {
-      suffix = "index.html"
-    }
+  index_document {
+    suffix = "index.html"
+  }
 
-    error_document {
-      key = "index.html"
-    }
+  error_document {
+    key = "index.html"
+  }
 }
 
-resource "aws_s3_bucket_policy" "website" {
-    bucket = aws_s3_bucket.website.id
-    depends_on = [ 
-        aws_s3_bucket_public_access_block.website
-     ]
+resource "awss3bucket_policy" "website" {
+  bucket = awss3bucket.website.id
+  depends_on = [
+    awss3bucketpublicaccess_block.website
+  ]
 
-     policy = jsonencode({
-        Version = "2012-10-17"
-
-        Statement = [{
-            Sid = "PublicReadGetObject"
-            Effect = "Allow"
-            Principal = "*"
-            Action = "s3:GetObject"
-            Resource = "${aws_s3_bucket.website.arn}/*"
-        }]
-     })
-  
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "PublicReadGetObject"
+      Effect    = "Allow"
+      Principal = "*"
+      Action    = "s3:GetObject"
+      Resource  = "${awss3bucket.website.arn}/*"
+    }]
+  })
 }
-
-
